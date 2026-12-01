@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon foreground (original artwork): two server units, kept inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="@color/icon_foreground" android:fillType="evenOdd"
+        android:pathData="M36,34h36a3,3 0 0,1 3,3v12a3,3 0 0,1 -3,3h-36a3,3 0 0,1 -3,-3v-12a3,3 0 0,1 3,-3z M40,40v6h6v-6z M52,42v2h16v-2z"/>
+    <path android:fillColor="@color/icon_foreground" android:fillType="evenOdd"
+        android:pathData="M36,56h36a3,3 0 0,1 3,3v12a3,3 0 0,1 -3,3h-36a3,3 0 0,1 -3,-3v-12a3,3 0 0,1 3,-3z M40,62v6h6v-6z M52,64v2h16v-2z"/>
+</vector>

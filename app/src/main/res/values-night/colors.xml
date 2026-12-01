@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark palette from design/DESIGN.md. -->
+    <color name="background">#121820</color>
+    <color name="surface">#17232E</color>
+    <color name="on_surface">#E6EEF4</color>
+    <color name="on_surface_variant">#B7C9D7</color>
+    <color name="outline">#34495A</color>
+    <color name="primary">#80D6BA</color>
+    <color name="on_primary">#10251E</color>
+    <color name="secondary_container">#304657</color>
+    <color name="on_secondary_container">#E6EEF4</color>
+    <color name="warning">#FFB870</color>
+</resources>

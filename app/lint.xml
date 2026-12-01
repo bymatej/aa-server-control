@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Newer-API attributes (widget sizing, a11y headings, back callback) are deliberately set
+         and simply ignored by older Android versions. -->
+    <issue id="UnusedAttribute" severity="ignore" />
+    <!-- Network-dependent "newer version available" checks make lint non-reproducible; versions
+         are pinned deliberately per the official AGP compatibility table (see AGENTS.md). -->
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <!-- AAPT2 in AGP 9.5 does not resolve adaptive icons from an unqualified mipmap-anydpi
+         folder (verified: "resource mipmap/ic_launcher not found"), so -v26 stays. -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="src/main/res/mipmap-anydpi-v26" />
+    </issue>
+</lint>

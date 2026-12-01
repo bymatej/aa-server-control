@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AA Server Control</string>
+    <string name="routine_label">AA Restart</string>
+    <string name="service_name">AA Server Control (Android Auto only)</string>
+    <string name="service_summary">Starts, stops or restarts the Android Auto developer head unit server when you ask.</string>
+    <string name="service_description">Only when you tap Start, Stop or Restart, this service opens Android Auto settings and taps the "Start/Stop head unit server" item in its developer menu. It filters to Android Auto (com.google.android.projection.gearhead), checks every screen element belongs to Android Auto before reading or tapping it, and stops if the phone locks or another app comes to the front. No network access, gestures, screenshots, logging or background monitoring.\n\nHonest limit: this package filter is code, not an Android sandbox. Android still grants an accessibility service the technical ability to read window content. Review the open-source code before enabling.</string>
+
+    <string name="subtitle">Start, stop or restart the Android Auto developer head unit server.</string>
+    <string name="accessibility_ready">Accessibility: ready</string>
+    <string name="accessibility_setup_required">Accessibility: setup required. Enable \"AA Server Control (Android Auto only)\" under Accessibility.</string>
+    <string name="last_result_none">Last result: none yet</string>
+    <string name="last_result_format">Last result: %1$s\n%2$s via %3$s, %4$s</string>
+    <string name="not_health_note">Results come from Android Auto\'s menu, not from a connection test of the server.</string>
+    <string name="language_warning">Your phone language is not English. Android Auto must show English menu labels (\"Start head unit server\"), otherwise commands fail safely without tapping anything.</string>
+    <string name="in_progress">Working in Android Auto settings…</string>
+
+    <string name="button_restart">Restart server</string>
+    <string name="button_start">Start</string>
+    <string name="button_stop">Stop</string>
+    <string name="button_start_description">Start head unit server</string>
+    <string name="button_stop_description">Stop head unit server</string>
+
+    <string name="section_quick">Quick access</string>
+    <string name="button_widget">Add home-screen widget</string>
+    <string name="button_tile">Add Quick Settings tile</string>
+    <string name="routine_switch">Enable \"AA Restart\" launcher for Samsung Routines</string>
+    <string name="routine_explanation">Off by default. When on, an \"AA Restart\" icon appears that Modes and Routines can use via \"Open an app\". Any app can launch that icon while it is enabled; it can only request Restart. The phone must be unlocked; no lock-screen bypass.</string>
+
+    <string name="section_setup">Setup and help</string>
+    <string name="button_aa_settings">Open Android Auto settings</string>
+    <string name="button_accessibility">Open Accessibility settings</string>
+    <string name="button_app_info">Open app info (restricted settings)</string>
+    <string name="button_help">Privacy and troubleshooting</string>
+    <string name="settings_screen_unavailable">That settings screen is not available on this phone.</string>
+    <string name="widget_manual">Long-press the home screen, open Widgets and choose AA Server Control.</string>
+    <string name="tile_manual">Open Quick Settings, tap the edit (pencil) button and drag in \"Restart AA\".</string>
+    <string name="tile_added">Restart AA tile added.</string>
+    <string name="tile_already_added">Restart AA tile is already in Quick Settings.</string>
+    <string name="tile_not_added">Tile was not added.</string>
+
+    <string name="tile_label">Restart AA</string>
+    <string name="tile_description">Restart Android Auto head unit server</string>
+
+    <string name="widget_title">AA Server</string>
+    <string name="widget_restart">Restart AA</string>
+    <string name="widget_restart_description">Restart Android Auto head unit server</string>
+    <string name="widget_start">Start</string>
+    <string name="widget_stop">Stop</string>
+    <string name="widget_status_none">Last result: none</string>
+    <string name="widget_status">Last: %1$s · %2$s</string>
+    <string name="widget_description">Restart, start or stop the Android Auto head unit server.</string>
+    <string name="widget_restart_only_description">One-tap Restart AA.</string>
+
+    <string name="short_running">menu shows running</string>
+    <string name="short_stopped">menu shows stopped</string>
+    <string name="short_failed">failed</string>
+
+    <string name="command_start">Start</string>
+    <string name="command_stop">Stop</string>
+    <string name="command_restart">Restart</string>
+    <string name="command_unknown">Unknown command</string>
+    <string name="origin_app">app</string>
+    <string name="origin_widget">widget</string>
+    <string name="origin_tile">Quick Settings tile</string>
+    <string name="origin_routine">AA Restart launcher</string>
+    <string name="origin_unknown">unknown entry</string>
+
+    <string name="outcome_confirmed_running">Android Auto menu confirms the server is enabled (not a connection test).</string>
+    <string name="outcome_confirmed_stopped">Android Auto menu confirms the server is disabled.</string>
+    <string name="outcome_busy">A server command is already running. Wait for it to finish.</string>
+    <string name="outcome_invalid_request">Invalid request ignored.</string>
+    <string name="outcome_service_off">Accessibility service is off. Open AA Server Control and enable it under Accessibility, or use the manual Android Auto settings shortcut.</string>
+    <string name="outcome_locked">Phone is locked or the screen turned off. Unlock and try again; nothing further was tapped.</string>
+    <string name="outcome_settings_unavailable">Android Auto settings could not be opened. Check that Android Auto is installed and enabled.</string>
+    <string name="outcome_settings_not_shown">Android Auto settings did not appear in time. Nothing was tapped.</string>
+    <string name="outcome_left_android_auto">Another app came to the front, so the command was cancelled.</string>
+    <string name="outcome_menu_not_found">Head unit server menu not found. Enable Android Auto developer mode and use English for Android Auto. Nothing was tapped in the menu.</string>
+    <string name="outcome_ambiguous_menu">Android Auto showed an unexpected menu (both or duplicate server items). Nothing was tapped.</string>
+    <string name="outcome_click_failed">Android Auto did not accept the tap. Check the menu manually.</string>
+    <string name="outcome_menu_not_confirmed">The menu did not confirm the change. Open Android Auto settings and check the server state manually.</string>
+    <string name="outcome_timeout">Timed out. Check the Android Auto developer menu manually.</string>
+    <string name="outcome_unexpected_screen">Unexpected screen in Android Auto; stopped without tapping.</string>
+    <string name="outcome_interrupted">The accessibility service was interrupted or turned off; command cancelled.</string>
+
+    <string name="help_title">Privacy and troubleshooting</string>
+    <string name="help_body">What it does\nOnly on your request, it opens Android Auto settings, opens the overflow (⋮) menu and taps \"Start head unit server\" or \"Stop head unit server\". Restart = stop (if running), wait for the menu to show Start, then start and wait for the menu to show Stop. Success means the menu changed; it does not prove the server answers connections.\n\nWhat it never does\nNo Internet permission, analytics, ads, location, Bluetooth, contacts, microphone, notification access, overlays, clipboard, screenshots, gestures, global Back/Home actions, root, Shizuku or ADB. No background polling, wakelocks or automatic retries. It does not change other Android Auto settings, pairings, Wi-Fi Direct, USB Android Auto or your head unit.\n\nAccessibility limit\nThe service filters to Android Auto in code. That is not an Android-enforced sandbox: Android still gives accessibility services the ability to read screen content. Turn it off whenever you like; the manual settings shortcut keeps working.\n\nIf a command fails\n• \"Setup required\": enable the service in Accessibility. Samsung may block it for sideloaded apps: App info › ⋮ › Allow restricted settings, then try again. Do this only for this app.\n• \"Menu not found\": enable Android Auto developer mode (Android Auto settings › tap Version 10 times) and make sure Android Auto shows English text.\n• \"Locked\": unlock first. The tile asks for unlock; Routines may not run while locked.\n• The overflow menu may stay open after success; tap outside it.\n• If the head unit still does not connect, the problem may be Wi-Fi Direct, which this app does not manage.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wide / unfolded screens: keep the single column readable. -->
+    <dimen name="content_padding">96dp</dimen>
+</resources>

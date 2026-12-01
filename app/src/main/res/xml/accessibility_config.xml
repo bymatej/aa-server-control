@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Narrow configuration: events only from Android Auto (and they are ignored), no gestures,
+  no view-id reporting, no interactive-window enumeration. canRetrieveWindowContent is required to
+  read and click the menu; it is the residual privilege disclosed in the README.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canPerformGestures="false"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/service_description"
+    android:isAccessibilityTool="false"
+    android:notificationTimeout="200"
+    android:packageNames="com.google.android.projection.gearhead"
+    android:settingsActivity="dev.local.aaswitch.MainActivity"
+    android:summary="@string/service_summary" />

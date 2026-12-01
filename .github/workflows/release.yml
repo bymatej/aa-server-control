@@ -1,0 +1,103 @@
+name: Release
+
+# Builds, verifies and publishes a release-signed APK for a version tag (vX.Y.Z or vX.Y.Z-suffix).
+# Only tag pushes run this workflow, so pull requests never receive the signing secrets.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
+
+      - name: Tag must match appVersionName
+        run: |
+          version="$(sed -n 's/^appVersionName=//p' gradle.properties)"
+          test "v${version}" = "${GITHUB_REF_NAME}" || { echo "::error::tag ${GITHUB_REF_NAME} != v${version}"; exit 1; }
+
+      - name: Unit tests and lint
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintRelease
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.AA_RELEASE_KEYSTORE_B64 }}
+        run: |
+          if [ -z "${KEYSTORE_B64}" ]; then echo "::error::Release signing secrets are not configured"; exit 1; fi
+          umask 077
+          printf '%s' "${KEYSTORE_B64}" | base64 -d > "${RUNNER_TEMP}/release.p12"
+
+      - name: Build signed release APK
+        env:
+          AA_KEYSTORE_FILE: ${{ runner.temp }}/release.p12
+          AA_KEYSTORE_PASSWORD: ${{ secrets.AA_RELEASE_KEYSTORE_PASSWORD }}
+          AA_KEY_ALIAS: ${{ secrets.AA_RELEASE_KEY_ALIAS }}
+          AA_KEY_PASSWORD: ${{ secrets.AA_RELEASE_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/release.p12"
+
+      - name: Verify signature, certificate pin and permissions
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          test -f "$apk" || { echo "::error::signed release APK missing (unsigned output is never published)"; exit 1; }
+          scripts/check-apk.sh "$apk" "$(tr -d '[:space:]' < signing/release-cert-sha256.txt)"
+
+      - name: Prepare assets
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/aa-server-control.apk
+          (cd out && sha256sum aa-server-control.apk > aa-server-control.apk.sha256)
+          cat out/aa-server-control.apk.sha256
+
+      - name: Write release notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          {
+            if [[ "${version}" == *-* ]]; then
+              echo "> **Pre-release.** Built and tested on CI emulators only; not yet validated on a real phone with Android Auto. See the README test status."
+              echo
+            fi
+            awk -v v="${version}" '$0 ~ "^## \\[" v "\\]" {p=1; next} /^## \[/ {p=0} p' CHANGELOG.md
+            echo
+            echo "### Verify"
+            echo '```'
+            cat out/aa-server-control.apk.sha256
+            echo '```'
+            echo "Signing certificate SHA-256: \`$(tr -d '[:space:]' < signing/release-cert-sha256.txt)\`"
+          } > out/notes.md
+          cat out/notes.md
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=()
+          [[ "${GITHUB_REF_NAME}" == *-* ]] && flags+=(--prerelease)
+          gh release create "${GITHUB_REF_NAME}" out/aa-server-control.apk out/aa-server-control.apk.sha256 \
+            --repo "${GITHUB_REPOSITORY}" --verify-tag --title "AA Server Control ${GITHUB_REF_NAME}" \
+            --notes-file out/notes.md "${flags[@]}"
