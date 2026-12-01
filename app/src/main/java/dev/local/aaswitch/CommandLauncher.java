@@ -15,17 +15,25 @@ final class CommandLauncher {
     static final String EXTRA_ORIGIN = "dev.local.aaswitch.extra.ORIGIN";
     /** Settings action Android uses for its "Android Auto" entry (AOSP AdvancedConnectedDeviceController). */
     static final String AA_SETTINGS_ACTION = "com.android.settings.action.IA_SETTINGS";
+    /** Android Auto's own exported settings action; fallback (same screen on Android Auto 18.x). */
+    static final String AA_SETTINGS_ACTION_FALLBACK = "com.google.android.projection.gearhead.SETTINGS";
 
     private CommandLauncher() { }
 
-    static Intent androidAutoSettings() {
-        return new Intent(AA_SETTINGS_ACTION).setPackage(MenuReader.TARGET_PACKAGE)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    private static Intent settingsIntent(String action) {
+        return new Intent(action).setPackage(MenuReader.TARGET_PACKAGE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     }
 
-    static boolean androidAutoSettingsAvailable(Context c) {
-        return c.getPackageManager().resolveActivity(androidAutoSettings(), PackageManager.MATCH_DEFAULT_ONLY) != null;
+    /** First resolvable Android Auto settings intent, or null if Android Auto is missing/disabled. */
+    static Intent androidAutoSettings(Context c) {
+        for (String action : new String[] {AA_SETTINGS_ACTION, AA_SETTINGS_ACTION_FALLBACK}) {
+            Intent i = settingsIntent(action);
+            if (c.getPackageManager().resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY) != null) return i;
+        }
+        return null;
     }
+
+    static boolean androidAutoSettingsAvailable(Context c) { return androidAutoSettings(c) != null; }
 
     /** Explicit, immutable intent to the private {@link ControlActivity}. */
     static Intent controlIntent(Context c, ServerPlan.Command command, Origin origin) {
@@ -41,8 +49,9 @@ final class CommandLauncher {
     }
 
     /**
-     * Validates preconditions, arms the service and opens Android Auto settings. Must be called
-     * from a foreground activity. Returns the early failure, or null if the request is running.
+     * Validates preconditions, then either arms the accessibility service (automatic mode) or, if
+     * it is off, opens Android Auto settings for manual tapping (manual mode). Must be called from
+     * a foreground activity. Returns the early outcome, or null if an automatic request is running.
      */
     static Outcome launch(Activity activity, ServerPlan.Command command, Origin origin) {
         Outcome early = precheck(activity, command, origin);
@@ -50,17 +59,27 @@ final class CommandLauncher {
             report(activity, command, early, origin);
             return early;
         }
+        Intent settings = androidAutoSettings(activity);
         ServerAccessibility service = ServerAccessibility.connected();
         if (service == null) {
-            report(activity, command, Outcome.SERVICE_OFF, origin);
-            return Outcome.SERVICE_OFF;
+            // Manual mode: no accessibility, so just open Android Auto settings and say what to tap.
+            try {
+                activity.startActivity(settings);
+            } catch (ActivityNotFoundException | SecurityException e) {
+                report(activity, command, Outcome.SETTINGS_UNAVAILABLE, origin);
+                return Outcome.SETTINGS_UNAVAILABLE;
+            }
+            ResultStore.record(activity.getApplicationContext(), command, Outcome.MANUAL_MODE, origin);
+            Toast.makeText(activity.getApplicationContext(), Messages.manualHint(activity, command), Toast.LENGTH_LONG).show();
+            ServerWidget.refreshAll(activity.getApplicationContext());
+            return Outcome.MANUAL_MODE;
         }
         if (!service.begin(command, origin)) {
             report(activity, command, Outcome.BUSY, origin);
             return Outcome.BUSY;
         }
         try {
-            activity.startActivity(androidAutoSettings());
+            activity.startActivity(settings);
         } catch (ActivityNotFoundException | SecurityException e) {
             service.abort(Outcome.SETTINGS_UNAVAILABLE);
             return Outcome.SETTINGS_UNAVAILABLE;

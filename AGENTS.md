@@ -12,6 +12,7 @@ Quick Settings tile, and an opt-in "AA Restart" launcher for Samsung Modes and R
 Out of scope (do not add): Wi-Fi Direct automation, hotspot, other Android Auto settings, pairing,
 USB Android Auto, head-unit/tablet control, network features, root/Shizuku/ADB, analytics.
 
+Accessibility must stay optional (manual mode must keep working without it).
 No documented, unprivileged API exists to start/stop the head unit server (it is only exposed in
 Android Auto's developer overflow menu; the DHU docs describe the manual menu). That is why the
 Accessibility approach is used. Re-check this before large changes.
@@ -34,8 +35,11 @@ Accessibility approach is used. Re-check this before large changes.
 | `ServerWidget`, `RestartWidget`, `RestartTile` | Widgets and QS tile | Android |
 | `ResultStore`, `Messages` | SharedPreferences (last result, opt-in) and user strings | Android |
 
-Flow: entry point → `CommandLauncher.launch` (locked? AA settings resolvable? service on? not
-busy?) → `ServerAccessibility.begin` → open `com.android.settings.action.IA_SETTINGS` in
+Two modes: if the accessibility service is not connected, `CommandLauncher.launch` only opens
+Android Auto settings and records `MANUAL_MODE` with a per-command hint (no automation at all).
+
+Flow (automatic mode): entry point → `CommandLauncher.launch` (locked? AA settings resolvable?
+service on? not busy?) → `ServerAccessibility.begin` → open `com.android.settings.action.IA_SETTINGS` in
 `com.google.android.projection.gearhead` → ticks every 250 ms: scan → click "More options" →
 click "Start/Stop head unit server" → reopen → confirm opposite item → `Outcome`.
 

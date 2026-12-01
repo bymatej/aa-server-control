@@ -6,7 +6,8 @@ enum Outcome {
     CONFIRMED_STOPPED(true),
     BUSY(false),
     INVALID_REQUEST(false),
-    SERVICE_OFF(false),
+    /** Accessibility off: Android Auto settings were opened for the user to tap the menu. */
+    MANUAL_MODE(false),
     LOCKED(false),
     SETTINGS_UNAVAILABLE(false),
     SETTINGS_NOT_SHOWN(false),
@@ -32,7 +33,7 @@ enum Outcome {
      */
     boolean returnsToApp() {
         return switch (this) {
-            case LOCKED, LEFT_ANDROID_AUTO, INTERRUPTED, BUSY -> false;
+            case LOCKED, LEFT_ANDROID_AUTO, INTERRUPTED, BUSY, MANUAL_MODE -> false;
             default -> true;
         };
     }

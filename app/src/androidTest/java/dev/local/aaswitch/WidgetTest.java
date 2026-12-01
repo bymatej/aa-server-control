@@ -69,6 +69,9 @@ public class WidgetTest {
             assertFalse(o.name(), Messages.shortOutcome(c, o).trim().isEmpty());
         }
         for (Origin o : Origin.values()) assertFalse(Messages.origin(c, o).isEmpty());
-        for (ServerPlan.Command cmd : ServerPlan.Command.values()) assertFalse(Messages.command(c, cmd).isEmpty());
+        for (ServerPlan.Command cmd : ServerPlan.Command.values()) {
+            assertFalse(Messages.command(c, cmd).isEmpty());
+            assertTrue(Messages.manualHint(c, cmd).contains("head unit server"));
+        }
     }
 }

@@ -15,7 +15,7 @@ final class Messages {
             case CONFIRMED_STOPPED -> R.string.outcome_confirmed_stopped;
             case BUSY -> R.string.outcome_busy;
             case INVALID_REQUEST -> R.string.outcome_invalid_request;
-            case SERVICE_OFF -> R.string.outcome_service_off;
+            case MANUAL_MODE -> R.string.outcome_manual_mode;
             case LOCKED -> R.string.outcome_locked;
             case SETTINGS_UNAVAILABLE -> R.string.outcome_settings_unavailable;
             case SETTINGS_NOT_SHOWN -> R.string.outcome_settings_not_shown;
@@ -31,10 +31,21 @@ final class Messages {
         return c.getString(id);
     }
 
+    /** What the user must tap in manual mode (accessibility off). */
+    static String manualHint(Context c, ServerPlan.Command command) {
+        if (command == null) return c.getString(R.string.outcome_manual_mode);
+        return switch (command) {
+            case START -> c.getString(R.string.manual_hint_start);
+            case STOP -> c.getString(R.string.manual_hint_stop);
+            case RESTART -> c.getString(R.string.manual_hint_restart);
+        };
+    }
+
     static String shortOutcome(Context c, Outcome o) {
         return switch (o) {
             case CONFIRMED_RUNNING -> c.getString(R.string.short_running);
             case CONFIRMED_STOPPED -> c.getString(R.string.short_stopped);
+            case MANUAL_MODE -> c.getString(R.string.short_manual);
             default -> c.getString(R.string.short_failed);
         };
     }

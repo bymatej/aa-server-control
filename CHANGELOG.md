@@ -25,6 +25,11 @@ First buildable, signed release of the prototype. Built and tested on CI emulato
 - README, AGENTS.md (+ CLAUDE.md symlink), MIT LICENSE, this changelog.
 
 ### Changed
+- **Accessibility is optional.** Without it, every button/widget/tile/routine opens Android Auto
+  settings and shows exactly what to tap ("manual mode", `MANUAL_MODE` result) instead of failing.
+- Android Auto settings are opened via `com.android.settings.action.IA_SETTINGS`, falling back to
+  Android Auto's exported `com.google.android.projection.gearhead.SETTINGS` (both verified on 18.1).
+- Fixed: Routines switch could desynchronise from the launcher component state.
 - Return to the app after a command started from the app (own activity only, no global actions).
 - Results are stored as codes with command, origin and timestamp; legacy free-text results are ignored.
 - Accessibility config narrowed: only window-state events, no view-id reporting.

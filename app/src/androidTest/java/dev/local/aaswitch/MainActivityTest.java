@@ -48,9 +48,9 @@ public class MainActivityTest {
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             s.onActivity(a -> a.findViewById(R.id.button_restart).performClick());
             ResultStore.Last last = ResultStore.read(Device.context());
-            // Android Auto is not installed on CI emulators; with it installed the service is still off.
+            // Android Auto is not installed on CI emulators; with it installed, manual mode opens its settings.
             assertTrue(String.valueOf(last == null ? null : last.outcome), last != null
-                    && (last.outcome == Outcome.SETTINGS_UNAVAILABLE || last.outcome == Outcome.SERVICE_OFF));
+                    && (last.outcome == Outcome.SETTINGS_UNAVAILABLE || last.outcome == Outcome.MANUAL_MODE));
             assertEquals(ServerPlan.Command.RESTART, last.command);
             assertEquals(Origin.APP, last.origin);
             s.onActivity(a -> {

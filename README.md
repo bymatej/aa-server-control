@@ -25,10 +25,22 @@ It works on any phone where Android Auto shows the developer menu in English.
   Android Auto, or the tablet. It does **not** reconnect Wi-Fi Direct.
 - It cannot run while the phone is locked and does not bypass the lock screen.
 
-Why accessibility? There is no documented, unprivileged API to start/stop the head unit server; Google
-documents only the manual Android Auto overflow-menu item
-([DHU docs](https://developer.android.com/training/cars/testing/dhu)). The app therefore uses a narrow
-Accessibility Service to tap that menu item for you — see [Security and privacy](#security-and-privacy).
+### Two modes — accessibility is optional
+
+| | **Manual mode** (default, no permissions) | **Automatic mode** (accessibility on) |
+|---|---|---|
+| What a button does | Opens Android Auto settings and tells you exactly what to tap in the ⋮ menu | Opens Android Auto settings and taps the ⋮ menu items for you, then confirms the result |
+| Taps for a restart | ~4 (button, ⋮, Stop, ⋮, Start) | 1 |
+| Setup | none | enable the accessibility service (Samsung: *Allow restricted settings*) |
+
+Why is accessibility needed for one-tap? There is no documented, unprivileged API to start/stop the head
+unit server; Google documents only the manual overflow-menu item
+([DHU docs](https://developer.android.com/training/cars/testing/dhu)). On Android Auto 18.1 we also
+checked every component Android Auto exposes to other apps: none controls the head unit server
+(the exported "wireless projection" receivers are an undocumented, different connection mode).
+Root, Shizuku or a PC with ADB could do it but are deliberately out of scope. So automatic mode uses a
+narrow Accessibility Service — see [Security and privacy](#security-and-privacy) — and manual mode
+works without it.
 
 ## How it works
 
@@ -42,9 +54,11 @@ flowchart LR
         R["🔁 AA Restart launcher<br/>(Samsung Routines, opt-in)"]
     end
 
-    APP & W & WC & T & R --> CHK{"Unlocked?<br/>Accessibility on?<br/>Not busy?"}
+    APP & W & WC & T & R --> CHK{"Unlocked?<br/>Android Auto present?<br/>Not busy?"}
     CHK -- no --> ERR["❌ Clear error message<br/>nothing tapped"]
-    CHK -- yes --> AA["Open Android Auto settings"]
+    CHK -- yes --> MODE{"Accessibility on?"}
+    MODE -- "no (manual mode)" --> MAN["Open Android Auto settings<br/>+ hint what to tap in ⋮"]
+    MODE -- "yes (automatic)" --> AA["Open Android Auto settings"]
     AA --> MENU["Tap ⋮ More options"]
     MENU --> SEEN{"Menu shows"}
     SEEN -- "Stop head unit server<br/>(running)" --> STOP["Tap Stop → wait for Start"]
@@ -91,7 +105,7 @@ and foldable-safe insets. Design source of truth: [`design/DESIGN.md`](design/DE
 |---|---|
 | Phone | Android 8.0+ (API 26) to *install*. Android Auto itself has its own, higher and changing minimum — check [Google's requirements](https://support.google.com/androidauto/answer/6348029). Real use needs a phone where Android Auto is supported. |
 | Android Auto | Installed/enabled, **developer mode on** (Android Auto settings › tap *Version* repeatedly), and Android Auto showing **English** labels. |
-| Permission | You enable **AA Server Control (Android Auto only)** under Accessibility. No other permissions. |
+| Permission | None. Optional: enable **AA Server Control (Android Auto only)** under Accessibility for one-tap automatic mode. |
 | Phone state | Unlocked, screen on, preferably parked. |
 
 **Localization limit:** the app matches Android Auto's English labels *Start head unit server*,
@@ -157,7 +171,7 @@ Release APKs are signed with one stable key; its certificate SHA-256 is pinned i
 1. **Android Auto developer mode:** open Android Auto settings (button *Open Android Auto settings* in
    the app, or Settings › Connected devices › Android Auto), tap *Version* about 10 times, confirm.
    The ⋮ menu should now contain *Start head unit server*.
-2. **Accessibility:** in the app tap *Open Accessibility settings* › Installed apps ›
+2. **Optional — automatic mode via accessibility.** Skip this to use manual mode. In the app tap *Open Accessibility settings* › Installed apps ›
    **AA Server Control (Android Auto only)** › on.
    *Samsung / Android 13+ "Restricted setting":* for sideloaded apps Android greys this out. Only for
    this app you trust: *Open app info (restricted settings)* › ⋮ › **Allow restricted settings**,
@@ -184,7 +198,7 @@ Release APKs are signed with one stable key; its certificate SHA-256 is pinned i
 
 | Message | What to do |
 |---|---|
-| Accessibility service is off | Enable it (see setup); Samsung may need *Allow restricted settings*. |
+| Opened Android Auto settings for manual control | Manual mode: tap ⋮ › *Start/Stop head unit server* as the message says, or enable accessibility for one-tap. |
 | Phone is locked or the screen turned off | Unlock and retry. Nothing further was tapped. |
 | Android Auto settings could not be opened | Android Auto missing/disabled. Use *Open Android Auto settings* to check. |
 | Head unit server menu not found | Enable developer mode; switch Android Auto to English. |

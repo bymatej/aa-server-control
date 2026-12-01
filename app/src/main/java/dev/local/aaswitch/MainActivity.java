@@ -138,7 +138,9 @@ public final class MainActivity extends Activity implements SharedPreferences.On
     private void openAndroidAutoSettings() {
         // Manual shortcut: works without the accessibility service and performs no automation.
         try {
-            startActivity(CommandLauncher.androidAutoSettings());
+            android.content.Intent settings = CommandLauncher.androidAutoSettings(this);
+            if (settings == null) throw new ActivityNotFoundException();
+            startActivity(settings);
         } catch (ActivityNotFoundException | SecurityException e) {
             Toast.makeText(this, R.string.outcome_settings_unavailable, Toast.LENGTH_LONG).show();
         }
