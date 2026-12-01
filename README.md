@@ -30,36 +30,56 @@ documents only the manual Android Auto overflow-menu item
 ([DHU docs](https://developer.android.com/training/cars/testing/dhu)). The app therefore uses a narrow
 Accessibility Service to tap that menu item for you — see [Security and privacy](#security-and-privacy).
 
-## Screens (mockups)
+## How it works
 
-*Clearly labelled mockups of the real layouts — not screenshots of a running phone.*
+```mermaid
+flowchart LR
+    subgraph Entry["You tap…"]
+        APP["📱 App<br/>Restart · Start · Stop"]
+        W["🧩 Widget 3×2<br/>Restart · Start · Stop"]
+        WC["🔲 Compact widget<br/>Restart"]
+        T["⚡ Quick Settings tile<br/>Restart AA"]
+        R["🔁 AA Restart launcher<br/>(Samsung Routines, opt-in)"]
+    end
 
+    APP & W & WC & T & R --> CHK{"Unlocked?<br/>Accessibility on?<br/>Not busy?"}
+    CHK -- no --> ERR["❌ Clear error message<br/>nothing tapped"]
+    CHK -- yes --> AA["Open Android Auto settings"]
+    AA --> MENU["Tap ⋮ More options"]
+    MENU --> SEEN{"Menu shows"}
+    SEEN -- "Stop head unit server<br/>(running)" --> STOP["Tap Stop → wait for Start"]
+    STOP --> START["Tap Start → wait for Stop"]
+    SEEN -- "Start head unit server<br/>(stopped)" --> START
+    START --> OK["✅ Menu confirms server enabled"]
+
+    classDef ok fill:#1b5e20,color:#fff,stroke:#1b5e20
+    classDef bad fill:#8b1a1a,color:#fff,stroke:#8b1a1a
+    class OK ok
+    class ERR bad
 ```
- Main app                                    Widget (3×2, resizable)
-┌─────────────────────────────────────┐    ┌────────────────────────────┐
-│ AA Server Control                   │    │ AA Server                  │
-│ Start, stop or restart the Android  │    │ ┌────────────────────────┐ │
-│ Auto developer head unit server.    │    │ │       Restart AA       │ │
-│ ┌─────────────────────────────────┐ │    │ └────────────────────────┘ │
-│ │ Accessibility: ready            │ │    │ ┌──────────┐ ┌──────────┐  │
-│ │ Last result: Android Auto menu  │ │    │ │  Start   │ │   Stop   │  │
-│ │ confirms the server is enabled. │ │    │ └──────────┘ └──────────┘  │
-│ │ Restart via widget, 01/12 14:32 │ │    │ Last: menu shows running ·…│
-│ │ Results come from Android Auto's│ │    └────────────────────────────┘
-│ │ menu, not a connection test.    │ │
-│ └─────────────────────────────────┘ │    Compact widget (2×1)   QS tile
-│ [         Restart server          ] │    ┌──────────────┐      ┌─────────────┐
-│ [   Start    ]   [    Stop      ]   │    │  Restart AA  │      │ ⟳ Restart AA│
-│ QUICK ACCESS                        │    │ Last: …      │      └─────────────┘
-│ [ Add home-screen widget          ] │    └──────────────┘
-│ [ Add Quick Settings tile         ] │
-│ ( ) Enable "AA Restart" launcher    │
-│ SETUP AND HELP                      │
-│ [ Open Android Auto settings      ] │
-│ [ Open Accessibility settings     ] │
-│ [ Open app info (restricted set.) ] │
-│ [ Privacy and troubleshooting     ] │
-└─────────────────────────────────────┘
+
+Restart is shown above; Start and Stop do only their half and tap nothing if the menu already shows
+the wanted state. Every run is capped at 20 s and stops if the phone locks or another app comes to
+the front.
+
+### Main screen layout
+
+```mermaid
+flowchart TB
+    H["<b>AA Server Control</b><br/>Start, stop or restart the Android Auto developer head unit server"]
+    S["<b>Status card</b><br/>Accessibility: ready / setup required<br/>Last result + command, source, time<br/><i>menu result, not a connection test</i>"]
+    B1["<b>Restart server</b>"]
+    B2["Start"] ~~~ B3["Stop"]
+    Q["<b>QUICK ACCESS</b><br/>Add home-screen widget · Add Quick Settings tile<br/>☐ Enable AA Restart launcher for Routines"]
+    X["<b>SETUP AND HELP</b><br/>Android Auto settings · Accessibility settings<br/>App info (restricted settings) · Privacy and troubleshooting"]
+    H --> S --> B1 --> B2
+    B1 --> B3
+    B2 & B3 --> Q --> X
+
+    classDef primary fill:#006B54,color:#fff,stroke:#006B54
+    classDef secondary fill:#D6E4EE,color:#102330,stroke:#C2CFD8
+    class B1 primary
+    class B2,B3 secondary
 ```
 
 Light and dark themes, dynamic color on Android 12+, large touch targets, scalable text, edge-to-edge
