@@ -235,7 +235,7 @@ Release APKs are signed with one stable key; its certificate SHA-256 is pinned i
 |---|---|
 | JVM unit tests (59): Start/Stop/Restart from both states, stale menu, ambiguous/duplicate items, failed click, timeouts, concurrency, cancellation, lock, foreground change, package filtering, traversal/click bounds, lifecycle, input parsing, manifest/accessibility/widget policy | ✅ pass locally and on CI |
 | Lint (AGP 9.5.3, `abortOnError`) | ✅ no issues |
-| Instrumented tests (18) — ✅ 18/18 locally on Android 17 (API 37, google_atd emulator): main screen, actionable failure without Android Auto, routine opt-in really toggles the component, forged/invalid trampoline extras, tile registration/protection, immutable PendingIntents, widget rendering, installed-manifest permission/export policy | CI emulator matrix API 26/31/34/37 — see the latest [CI run](https://github.com/bymatej/aa-server-control/actions/workflows/ci.yml) |
+| Instrumented tests (18) — ✅ 18/18 locally on Android 17 (API 37, google_atd emulator): main screen, actionable failure without Android Auto, routine opt-in really toggles the component, forged/invalid trampoline extras, tile registration/protection, immutable PendingIntents, widget rendering, installed-manifest permission/export policy | CI emulator matrix API 26/31/34 (google_apis) and 37 (google_atd) — see the latest [CI run](https://github.com/bymatej/aa-server-control/actions/workflows/ci.yml) |
 | Release APK signature + certificate pin + no permissions | ✅ verified in the release workflow |
 
 **Not yet tested (real device required):** the actual Android Auto menu on a Galaxy Z Flip6 (labels,
